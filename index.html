@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Extraocular Movement Simulator</title>
+  <meta name="description" content="Static, GitHub Pages-ready extraocular movement simulator with mouse-follow gaze and independent CN III, IV, VI palsy sliders." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <p class="eyebrow">Neuro-ophthalmology teaching simulator</p>
+      <h1>Extraocular Movement Simulator</h1>
+      <p class="lede">Move your mouse or finger over the exam field. The patient tries to follow the target; right and left CN palsy sliders independently limit each eye.</p>
+    </div>
+    <div class="status-pill"><span class="pulse"></span><span id="trackingStatus">Mouse-follow enabled</span></div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-card" aria-label="Interactive eye movement simulator">
+      <div class="toolbar">
+        <label class="toggle"><input id="mouseTracking" type="checkbox" checked><span>Mouse-follow gaze</span></label>
+        <button id="centerTarget" type="button">Center target</button>
+        <button id="resetAll" type="button">Reset all</button>
+      </div>
+
+      <div id="examField" class="exam-field" tabindex="0" aria-label="Move pointer here to control gaze target">
+        <div class="grid"></div>
+        <div id="target" class="target" aria-hidden="true"><span></span></div>
+
+        <svg class="patient" viewBox="0 0 720 640" role="img" aria-labelledby="patientTitle patientDesc">
+          <title id="patientTitle">Animated patient face with independently moving eyes and eyelids</title>
+          <desc id="patientDesc">A front-facing patient illustration. Extraocular movement palsy sliders control each eye's ability to follow the mouse target.</desc>
+          <defs>
+            <radialGradient id="skin" cx="48%" cy="33%" r="74%">
+              <stop offset="0%" stop-color="#ffe0cc"/>
+              <stop offset="72%" stop-color="#e9ad86"/>
+              <stop offset="100%" stop-color="#c98462"/>
+            </radialGradient>
+            <linearGradient id="hair" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#3b2a23"/>
+              <stop offset="1" stop-color="#15100f"/>
+            </linearGradient>
+            <radialGradient id="irisGrad" cx="37%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#8cb0c4"/>
+              <stop offset="56%" stop-color="#3d6f88"/>
+              <stop offset="100%" stop-color="#183d50"/>
+            </radialGradient>
+            <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#1b2440" flood-opacity="0.22"/>
+            </filter>
+            <clipPath id="rightEyeClip"><path id="rightEyeClipPath" d="M232 275 C250 252 297 251 317 275 C296 302 251 302 232 275Z"/></clipPath>
+            <clipPath id="leftEyeClip"><path id="leftEyeClipPath" d="M403 275 C423 252 470 252 489 275 C468 302 424 302 403 275Z"/></clipPath>
+          </defs>
+
+          <g class="body" filter="url(#softShadow)">
+            <path class="coat" d="M180 630 C204 524 260 472 360 472 C460 472 518 524 542 630 Z"/>
+            <path class="shirt" d="M286 630 L333 493 L360 525 L389 493 L436 630 Z"/>
+            <path class="neck" d="M311 429 C320 482 399 482 409 429 L409 515 C386 543 334 543 311 515 Z"/>
+          </g>
+
+          <g class="head-group" filter="url(#softShadow)">
+            <path class="ear right-ear" d="M171 283 C134 282 128 345 166 365 C183 353 184 301 171 283Z"/>
+            <path class="ear left-ear" d="M549 283 C586 282 592 345 554 365 C537 353 536 301 549 283Z"/>
+            <path class="face-shape" d="M360 72 C253 72 184 148 184 291 C184 414 260 489 360 489 C460 489 536 414 536 291 C536 148 467 72 360 72Z"/>
+            <path class="hair-cap" d="M184 251 C180 151 243 57 360 57 C468 57 535 133 536 245 C495 157 448 133 393 142 C335 151 290 118 248 150 C216 174 201 207 184 251Z"/>
+            <path class="hair-side right-hair" d="M194 214 C176 244 171 306 182 362 C159 327 154 260 174 204Z"/>
+            <path class="hair-side left-hair" d="M526 214 C544 244 549 306 538 362 C561 327 566 260 546 204Z"/>
+
+            <path class="brow right-brow" d="M221 238 C251 222 292 221 326 237"/>
+            <path class="brow left-brow" d="M394 237 C428 221 470 222 501 238"/>
+
+            <g class="eye eye-right">
+              <path class="sclera" d="M232 275 C250 252 297 251 317 275 C296 302 251 302 232 275Z"/>
+              <g clip-path="url(#rightEyeClip)">
+                <g id="rightIris" class="iris-group">
+                  <circle class="iris" cx="274" cy="276" r="19"/>
+                  <circle id="rightPupil" class="pupil" cx="274" cy="276" r="7"/>
+                  <circle class="glint" cx="267" cy="268" r="4"/>
+                  <line id="rightTorsion" class="torsion" x1="274" y1="252" x2="274" y2="300"/>
+                </g>
+              </g>
+              <path id="rightUpperLid" class="upper-lid" d="M229 253 C254 244 296 244 320 253 L320 279 C296 266 252 266 229 279Z"/>
+              <path class="lower-lid" d="M232 279 C257 307 294 307 317 279"/>
+            </g>
+
+            <g class="eye eye-left">
+              <path class="sclera" d="M403 275 C423 252 470 252 489 275 C468 302 424 302 403 275Z"/>
+              <g clip-path="url(#leftEyeClip)">
+                <g id="leftIris" class="iris-group">
+                  <circle class="iris" cx="446" cy="276" r="19"/>
+                  <circle id="leftPupil" class="pupil" cx="446" cy="276" r="7"/>
+                  <circle class="glint" cx="439" cy="268" r="4"/>
+                  <line id="leftTorsion" class="torsion" x1="446" y1="252" x2="446" y2="300"/>
+                </g>
+              </g>
+              <path id="leftUpperLid" class="upper-lid" d="M400 253 C425 244 468 244 492 253 L492 279 C468 266 425 266 400 279Z"/>
+              <path class="lower-lid" d="M403 279 C428 307 466 307 489 279"/>
+            </g>
+
+            <path class="nose-bridge" d="M360 274 C352 311 337 342 344 361 C351 376 374 376 382 361"/>
+            <path class="nose-shadow" d="M335 367 C349 380 371 382 389 367"/>
+            <path class="mouth" d="M313 414 C344 438 382 439 414 414"/>
+            <path class="lip" d="M318 410 C346 420 374 420 408 410"/>
+            <path class="cheek right-cheek" d="M219 334 C251 329 278 342 292 366"/>
+            <path class="cheek left-cheek" d="M501 334 C469 329 442 342 428 366"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="readouts" aria-live="polite">
+        <div><strong>Target</strong><span id="targetReadout">Primary gaze</span></div>
+        <div><strong>Right eye</strong><span id="rightReadout">0° H, 0° V</span></div>
+        <div><strong>Left eye</strong><span id="leftReadout">0° H, 0° V</span></div>
+        <div><strong>Pattern</strong><span id="patternReadout">No palsy selected</span></div>
+      </div>
+    </section>
+
+    <aside class="controls" aria-label="Cranial nerve palsy controls">
+      <section class="card">
+        <h2>Presets</h2>
+        <div class="presets">
+          <button data-preset="normal">Normal</button>
+          <button data-preset="r3">Right CN III</button>
+          <button data-preset="l3">Left CN III</button>
+          <button data-preset="r4">Right CN IV</button>
+          <button data-preset="l4">Left CN IV</button>
+          <button data-preset="r6">Right CN VI</button>
+          <button data-preset="l6">Left CN VI</button>
+          <button data-preset="bilat6">Bilateral CN VI</button>
+        </div>
+      </section>
+
+      <section class="card nerve">
+        <h2>Right side</h2>
+        <label>CN III palsy <span><output for="r3">0%</output></span><input id="r3" type="range" min="0" max="100" value="0"></label>
+        <label>CN IV palsy <span><output for="r4">0%</output></span><input id="r4" type="range" min="0" max="100" value="0"></label>
+        <label>CN VI palsy <span><output for="r6">0%</output></span><input id="r6" type="range" min="0" max="100" value="0"></label>
+        <label class="toggle small"><input id="rLift" type="checkbox"><span>Manually raise right lid</span></label>
+      </section>
+
+      <section class="card nerve">
+        <h2>Left side</h2>
+        <label>CN III palsy <span><output for="l3">0%</output></span><input id="l3" type="range" min="0" max="100" value="0"></label>
+        <label>CN IV palsy <span><output for="l4">0%</output></span><input id="l4" type="range" min="0" max="100" value="0"></label>
+        <label>CN VI palsy <span><output for="l6">0%</output></span><input id="l6" type="range" min="0" max="100" value="0"></label>
+        <label class="toggle small"><input id="lLift" type="checkbox"><span>Manually raise left lid</span></label>
+      </section>
+
+      <section class="card">
+        <h2>Display</h2>
+        <label class="toggle small"><input id="showTorsion" type="checkbox" checked><span>Show torsion markers</span></label>
+        <label class="toggle small"><input id="smoothMotion" type="checkbox" checked><span>Smooth pursuit</span></label>
+      </section>
+    </aside>
+
+    <section class="teaching card">
+      <h2>Teaching interpretation</h2>
+      <p id="teachingText">Drag the target with your pointer. CN III deficits limit adduction/elevation/depression and add ptosis/mydriasis. CN IV deficits impair depression in adduction and add extorsion. CN VI deficits impair abduction.</p>
+      <canvas id="motilityCanvas" width="900" height="260" aria-label="Motility comparison map"></canvas>
+      <p class="fineprint">Educational approximation only; not diagnostic software. No WesternU code or proprietary assets are included.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
